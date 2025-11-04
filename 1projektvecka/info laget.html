@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tiffany’s Team</title>
+  <style>
+    :root {
+      --purple: #BA19E0;
+      --navy: #05309E;
+      --black: #000000;
+      --white: #FFFFFF;
+      --aqua: #00f2ff;
+      --bg-light: #f0f0f0;
+      --text-dark: #111;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top, #1b1b2f, #0d0d1a);
+      color: var(--white);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.light-mode {
+      background: var(--bg-light);
+      color: var(--text-dark);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 50px;
+      background-color: var(--navy);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      width: 100%;
+      height: 120px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.6);
+      transition: background-color 0.3s;
+    }
+    body.light-mode header { background-color: var(--purple); }
+
+    .logo img { width: 120px; height: auto; }
+
+    nav a {
+      color: var(--white);
+      text-decoration: none;
+      margin-left: 30px;
+      font-weight: 500;
+      transition: color 0.3s;
+      font-family: fantasy;
+      font-size: 1.1em;
+    }
+    body.light-mode nav a { color: var(--text-dark); }
+    nav a:hover { color: var(--purple); }
+
+    .controls { margin: 30px 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+    .controls button {
+      padding: 8px 15px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background: var(--aqua);
+      color: #000;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+    .controls button:hover { transform: scale(1.05); }
+
+    .cards-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 30px;
+      padding: 20px;
+      max-width: 1300px;
+    }
+
+    .card {
+      background: linear-gradient(145deg, #2b2b45, #1b1b2f);
+      border-radius: 20px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.6);
+      text-align: center;
+      padding: 20px;
+      width: 260px;
+      transition: transform 0.4s ease, box-shadow 0.3s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    body.light-mode .card { background: #fff; color: var(--text-dark); }
+
+    .card:hover { transform: rotateY(5deg) scale(1.05); box-shadow: 0 0 35px var(--aqua); }
+
+    .profile-pic img {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 3px solid var(--aqua);
+      box-shadow: 0 0 10px var(--aqua);
+      transition: transform 0.3s;
+    }
+    .card:hover .profile-pic img { transform: scale(1.1); }
+
+    h1 { font-size: 1.2em; margin-top: 10px; }
+    .title { font-size: 0.85em; color: #aaa; }
+    body.light-mode .title { color: #555; }
+
+    .stats {
+      margin: 10px 0;
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    body.light-mode .stats { background: rgba(0,0,0,0.05); }
+    .stats div { margin: 5px 0; }
+
+    .socials img {
+      width: 25px;
+      margin: 5px;
+      transition: transform 0.3s, filter 0.3s;
+    }
+    .socials img:hover { transform: scale(1.2); filter: drop-shadow(0 0 5px var(--aqua)); }
+
+    button.powerBtn, .readMoreBtn {
+      background: var(--aqua);
+      color: #000;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.3s;
+      margin-top: 5px;
+    }
+    button.powerBtn:hover, .readMoreBtn:hover { transform: scale(1.05); }
+
+    .active { box-shadow: 0 0 60px var(--purple) !important; background: linear-gradient(145deg, #3a1b3f, #1b0030); animation: glow 1.5s infinite; }
+    @keyframes glow {
+      0% { box-shadow: 0 0 10px var(--aqua); }
+      50% { box-shadow: 0 0 40px var(--purple); }
+      100% { box-shadow: 0 0 10px var(--aqua); }
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top:0; left:0; width:100%; height:100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+    }
+    .modal.show { display: flex; }
+    .modal-content {
+      background: var(--navy);
+      padding: 20px;
+      border-radius: 15px;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      color: var(--white);
+    }
+    body.light-mode .modal-content { background: #fff; color: var(--text-dark); }
+
+    .modal-content button { margin-top: 15px; }
+    
+    @media(max-width:700px) { .cards-container { flex-direction: column; align-items: center; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <a href="index.html"><img src="Logo (1).png" alt="Tiffany’s logo"></a>
+    </div>
+    <nav>
+      <a href="#">Info om oss</a>
+      <a href="valorant.html">Valorant</a>
+      <a href="index.html">Hem</a>
+    </nav>
+  </header>
+
+  <div class="controls">
+    <button data-filter="all">Alla</button>
+    <button data-filter="Sentinel">Sentinel</button>
+    <button data-filter="Controller">Controller</button>
+    <button data-filter="Initiator">Initiator</button>
+    <button data-filter="Duelist">Duelist</button>
+    <button data-filter="Flex">Flex</button>
+    <button id="darkModeBtn">Dark/Light Mode</button>
+  </div>
+
+  <div class="cards-container">
+    <!-- CARD 1 -->
+    <div class="card Sentinel">
+      <div class="profile-pic"><img src="Naseem313.JPG" alt="Profilbild"></div>
+      <h1>naseem 313</h1>
+      <p class="title">Sentinel</p>
+      <div class="stats">
+        <div><strong>Level:</strong> 42</div>
+        <div><strong>XP:</strong> 13,500</div>
+        <div><strong>Accuracy:</strong> 92%</div>
+      </div>
+     
+      <button class="powerBtn">Power Mode ⚡</button>
+      <button class="readMoreBtn"
+        data-name="Naseem 'naseem 313'"
+        data-title="jabbar #1 site anchor. FC spelare, 1 gymnasieliga vinst, sentinel main i valorant"
+        data-info="Han har kört valorant i 2 månader och har kört FC/Fifa i 10 år och han är Fifa proffs.">
+        Läs mer
+      </button>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="card Duelist">
+      <div class="profile-pic"><img src="DaelloRanger08.JPG" alt="Profilbild"></div>
+      <h1>DaElloRanger08</h1>
+      <p class="title">Duelist</p>
+      <div class="stats">
+        <div><strong>Level:</strong> 40</div>
+        <div><strong>XP:</strong> 12,000</div>
+        <div><strong>Accuracy:</strong> 90%</div>
+      </div>
+     
+      <button class="powerBtn">Power Mode ⚡</button>
+      <button class="readMoreBtn"
+        data-name="Eli ¨DaElloRanger08¨ Andersson"
+        data-title="Aggressiv duelist"
+        data-info="Eli Andersson - 2 FC25 playstation tournament vinster. Spelar också Valorant, Fortnite och CS2. Har spelat Valorant i 5 månader och FC/Fifa i 10 år och är Fifa proffs och letar efter något lag på CS2.">
+        Läs mer
+      </button>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="card Duelist Controller">
+      <div class="profile-pic"><img src="Princesskitten.JPG" alt="Profilbild"></div>
+      <h1>Princess Kitten</h1>
+      <p class="title">Duelist | Controller</p>
+      <div class="stats">
+        <div><strong>Level:</strong> 33</div>
+        <div><strong>XP:</strong> 8,700</div>
+        <div><strong>Accuracy:</strong> 88%</div>
+      </div>
+   
+      <button class="powerBtn">Power Mode ⚡</button>
+      <button class="readMoreBtn"
+        data-name="Alexander Berg"
+        data-title="Main spel = Valorant Duelist/ Controller"
+        data-info="Spelar även Cs2, F1 25 och Call of Duty. Alexander 'Princess Kitten' har spelat Valorant i nästan 2 år, tränar alltid för att bli bättre på spelet och har inte kört i ett konstant lag.">
+        Läs mer
+      </button>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="card Controller">
+      <div class="profile-pic"><img src="Confidentiskey.JPG" alt="Profilbild"></div>
+      <h1>Confidentiskey</h1>
+      <p class="title">Controller</p>
+      <div class="stats">
+        <div><strong>Level:</strong> 36</div>
+        <div><strong>XP:</strong> 9,200</div>
+        <div><strong>Accuracy:</strong> 85%</div>
+      </div>
+      <div class="socials">
+        <a href="https://x.com/Jinoort7"><img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter"></a>
+        <a href="https://www.twitch.tv/jinogoty"><img src="https://cdn-icons-png.flaticon.com/512/2111/2111668.png" alt="Twitch"></a>
+        <a href="https://www.youtube.com/@Jynoje"><img src="https://cdn-icons-png.flaticon.com/512/1384/1384060.png" alt="YouTube"></a>
+      </div>
+      <button class="powerBtn">Power Mode ⚡</button>
+      <button class="readMoreBtn"
+        data-name="Jino ¨Confidentiskey¨ Cipriano"
+        data-title="Forre Proffs men han tar er på alla spel"
+        data-info="Smoke guden silent killer. Spelat Fortnite i 1 år och har mindre erfarenhet än alla i proffs-scenen, men deltar i högsta nivån. Med Peterbot. Div 1 2x.">
+        Läs mer
+      </button>
+    </div>
+
+    <!-- CARD 5 -->
+    <div class="card Flex Initiator Controller">
+      <div class="profile-pic"><img src="Satoz.JPG" alt="Profilbild"></div>
+      <h1>Satoz</h1>
+      <p class="title">Flex</p>
+      <div class="stats">
+        <div><strong>Level:</strong> 38</div>
+        <div><strong>XP:</strong> 11,300</div>
+        <div><strong>Accuracy:</strong> 87%</div>
+      </div>
+      <div class="socials">
+        <a href="https://x.com/Satozval"><img src="https://cdn-icons-png.flaticon.com/512/733/733579.png" alt="Twitter"></a>
+        <a href="https://www.twitch.tv/satoztv"><img src="https://cdn-icons-png.flaticon.com/512/2111/2111668.png" alt="Twitch"></a>
+      </div>
+      <button class="powerBtn">Power Mode ⚡</button>
+      <button class="readMoreBtn"
+        data-name="Satoz"
+        data-title="Sveriges bästa flex spelare"
+        data-info="Simon - Valorant pro, 6 lan vinster (valorant), 24 turneringsvinster, tidigare Fortnite pro, Spelar även CS2. Spelat i lag i 6 år och har kört Valorant i 5 år, kört professionellt i 5 år.">
+        Läs mer
+      </button>
+    </div>
+
+    <!-- CARD 6 -->
+    <div class="card Flex Initiator">
+      <div class="profile-pic"><img src="Mango.JPG" alt="Profilbild"></div>
+      <h1>Mango</h1>
+      <p class="title">Flex</p>
+      <div class="stats">
+        <div><strong>Level:</strong> 39</div>
+        <div><strong>XP:</strong> 10,800</div>
+        <div><strong>Accuracy:</strong> 91%</div>
+      </div>
+     
+      <button class="powerBtn">Power Mode ⚡</button>
+      <button class="readMoreBtn"
+        data-name="Mango "
+        data-title="Main spel är valorant just nu"
+        data-info="Mestadels en casual flex spelare. Har även spelat mycket csgo, rocket league. Jag har spelat Valorant sen betan (2020), ungefär 900 timmar.">
+        Läs mer
+      </button>
+    </div>
+
+  
+
+  <!-- Modal -->
+  <div class="modal" id="modal">
+    <div class="modal-content">
+      <h2 id="modalName">Namn</h2>
+      <p id="modalTitle">Titel</p>
+      <div id="modalStats"></div>
+      <button onclick="closeModal()">Stäng</button>
+    </div>
+  </div>
+
+  
+
+  <script>
+    const filterBtns = document.querySelectorAll('[data-filter]');
+    const cards = document.querySelectorAll('.card');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const role = btn.dataset.filter;
+        cards.forEach(card => {
+          card.style.display = role === 'all' || card.classList.contains(role) ? 'block' : 'none';
+        });
+      });
+    });
+
+    const darkBtn = document.getElementById('darkModeBtn');
+    darkBtn.addEventListener('click', () => {
+      document.body.classList.toggle('light-mode');
+    });
+
+    const powerButtons = document.querySelectorAll('.powerBtn');
+    const clickSound = document.getElementById('clickSound');
+
+    powerButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const card = e.target.closest('.card');
+        card.classList.add('active');
+        clickSound.play();
+
+        let time = 10;
+        btn.textContent = `Power Mode: ${time}s`;
+        const interval = setInterval(() => {
+          time--;
+          btn.textContent = `Power Mode: ${time}s`;
+          if(time <= 0) { clearInterval(interval); card.classList.remove('active'); btn.textContent = 'Power Mode ⚡'; }
+        }, 1000);
+      });
+    });
+
+    // Modal popup
+    function closeModal() { document.getElementById('modal').classList.remove('show'); }
+
+    const readMoreButtons = document.querySelectorAll('.readMoreBtn');
+    readMoreButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const name = btn.dataset.name;
+        const title = btn.dataset.title;
+        const info = btn.dataset.info;
+
+        document.getElementById('modal').classList.add('show');
+        document.getElementById('modalName').textContent = name;
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalStats').innerHTML = `<p>${info}</p>`;
+      });
+    });
+  </script>
+</body>
+</html>
+
